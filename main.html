@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UNZIP // ACCESS</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="zipper.js"></script>
+  <script defer src="login.js"></script>
+</head>
+
+<body>
+  <!-- Vibrant Colorful Interior -->
+  <div class="colorful-world" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Upside-Down Login Stage -->
+  <main class="login-stage" id="login-stage" aria-hidden="true">
+    <section class="login-card" aria-labelledby="login-heading">
+      <div class="login-header">
+        <span class="login-badge">Zip Unlocked</span>
+        <h1 id="login-heading">Enter Inside</h1>
+        <p>Everything is flipped down here.</p>
+      </div>
+
+      <form id="login-form" method="post" action="#unlocked">
+        <div class="field">
+          <label for="username">Username</label>
+          <span id="username-hint" class="hint">3–24 characters, no spaces</span>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            autocomplete="username"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="next"
+            minlength="3"
+            maxlength="24"
+            pattern="\S{3,24}"
+            placeholder="your_handle"
+            aria-describedby="username-hint"
+            data-error="username-error"
+            required
+          >
+          <div id="username-error" class="error-msg">
+            <span role="img" aria-label="Error">❌</span> Enter a username (3–24 characters, no spaces).
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="dob">Date of Birth</label>
+          <span id="dob-hint" class="hint">Format: YYYY-MM-DD</span>
+          <input
+            type="date"
+            id="dob"
+            name="dob"
+            autocomplete="bday"
+            enterkeyhint="next"
+            min="1900-01-01"
+            aria-describedby="dob-hint"
+            data-error="dob-error"
+            required
+          >
+          <div id="dob-error" class="error-msg">
+            <span role="img" aria-label="Error">❌</span> Please select a valid date of birth.
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <span id="password-hint" class="hint">At least 6 characters</span>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="has-toggle"
+              autocomplete="current-password"
+              enterkeyhint="done"
+              minlength="6"
+              placeholder="••••••••"
+              aria-describedby="password-hint"
+              data-error="password-error"
+              required
+            >
+            <button
+              type="button"
+              id="toggle-pw"
+              class="toggle-pw"
+              aria-pressed="false"
+              aria-label="Show password"
+            >Show</button>
+          </div>
+          <div id="password-error" class="error-msg">
+            <span role="img" aria-label="Error">❌</span> Enter a password of at least 6 characters.
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn">Sign In</button>
+        <div id="form-status" class="status-banner" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Opening Spiral Zipper Overlay -->
+  <div id="zipper-stage">
+    <div class="zip-hud" id="zip-hud">
+      <div class="zip-title">Open The Zip</div>
+      <div class="zip-sub">Drag the spiral pull inward with your cursor</div>
+    </div>
+    <canvas id="zipper-canvas"></canvas>
+    <div class="zip-progress-pill" id="zip-pill">UNZIPPED: 0%</div>
+  </div>
+</body>
+
+</html>
