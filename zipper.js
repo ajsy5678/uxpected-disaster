@@ -17,12 +17,15 @@
   let progress = 0;
   let targetIdx = 0;
   let isDragging = false;
+  let isOnTrack = false;
   let isUnlocked = false;
   let particles = [];
+  let sweatDrops = [];
   let animTime = 0;
 
   const TOTAL_SAMPLES = 720;
   const TURNS = 2.65;
+  const TRACK_TOLERANCE = 68; // px from spiral before considered "off track"
 
   function buildSpiral() {
     spiralPoints = [];
@@ -85,10 +88,21 @@
     }
   }
 
+  function spawnSweat(x, y) {
+    sweatDrops.push({
+      x: x + (Math.random() - 0.5) * 10,
+      y: y - 14,
+      vx: (Math.random() - 0.5) * 2.4,
+      vy: -1.8 - Math.random() * 1.6,
+      life: 1
+    });
+  }
+
   function completeUnlock() {
     if (isUnlocked) return;
     isUnlocked = true;
     isDragging = false;
+    isOnTrack = false;
     canvas.classList.remove("dragging");
     progress = 1;
     targetIdx = TOTAL_SAMPLES - 1;
@@ -129,6 +143,13 @@
       }
     }
 
+    // If cursor drifts off the spiral track, Mario takes over and pushes back!
+    if (bestDist > TRACK_TOLERANCE) {
+      isOnTrack = false;
+      return;
+    }
+
+    isOnTrack = true;
     if (bestIdx !== targetIdx) {
       if (bestIdx > targetIdx && Math.random() < 0.45) {
         const pt = spiralPoints[bestIdx];
@@ -150,8 +171,9 @@
     const pullPt = spiralPoints[targetIdx];
     const distToPull = Math.hypot(pos.x - pullPt.x, pos.y - pullPt.y);
 
-    if (distToPull <= 54) {
+    if (distToPull <= 58) {
       isDragging = true;
+      isOnTrack = true;
       canvas.classList.add("dragging");
       canvas.setPointerCapture(e.pointerId);
     }
@@ -166,6 +188,7 @@
   const endDrag = (e) => {
     if (!isDragging) return;
     isDragging = false;
+    isOnTrack = false;
     canvas.classList.remove("dragging");
     if (canvas.hasPointerCapture(e.pointerId)) {
       canvas.releasePointerCapture(e.pointerId);
@@ -200,7 +223,7 @@
     const angle = Math.atan2(pt.ty, pt.tx);
     ctx.rotate(angle);
 
-    const haloRadius = isDragging ? 26 : 24 + Math.sin(animTime * 0.08) * 5;
+    const haloRadius = isDragging && isOnTrack ? 26 : 24 + Math.sin(animTime * 0.08) * 5;
     const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, haloRadius);
     halo.addColorStop(0, "rgba(255, 42, 133, 0.7)");
     halo.addColorStop(0.6, "rgba(0, 245, 212, 0.25)");
@@ -240,8 +263,172 @@
     ctx.restore();
   }
 
+  function drawSmallMario(pt, state) {
+    // Position Mario right on the opposite side of the zipper pull (ahead along spiral)
+    // Facing backward (-tx, -ty) so he pushes against the user's unzipping direction!
+    const aheadOffset = 23;
+    const mx = pt.x + pt.tx * aheadOffset;
+    const my = pt.y + pt.ty * aheadOffset;
+
+    const isSweating = state === "sweating";
+    const isHappyPushing = state === "happy-pushing";
+
+    // Spawn sweat droplets periodically when user is pushing him back
+    if (isSweating && animTime % 7 === 0) {
+      spawnSweat(mx, my);
+    }
+
+    ctx.save();
+    ctx.translate(mx, my);
+
+    // Keep Mario upright, flip horizontally depending on which way he's pushing (-pt.tx)
+    const pushDirX = -pt.tx;
+    const facing = pushDirX >= 0 ? 1 : -1;
+    ctx.scale(facing, 1);
+
+    // Subtle effort shake when sweating, bouncy hop when happy
+    const jitterX = isSweating ? Math.sin(animTime * 0.9) * 1.4 : 0;
+    const bounceY = isHappyPushing
+      ? -Math.abs(Math.sin(animTime * 0.25)) * 4.5
+      : isSweating
+        ? Math.abs(Math.sin(animTime * 0.6)) * 1.2
+        : 0;
+    const leanAngle = isSweating ? 0.24 : isHappyPushing ? 0.14 : 0;
+
+    ctx.translate(jitterX, bounceY);
+    ctx.rotate(leanAngle);
+
+    // Ground shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+    ctx.beginPath();
+    ctx.ellipse(0, 17, 11, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Animated boots
+    const stride = (isSweating || isHappyPushing) ? Math.sin(animTime * (isSweating ? 0.7 : 0.35)) * 4 : 0;
+    ctx.fillStyle = "#5c2e0e";
+    ctx.beginPath();
+    ctx.roundRect(-7 + stride, 10, 8, 6, 2.5);
+    ctx.roundRect(-1 - stride, 10, 8, 6, 2.5);
+    ctx.fill();
+
+    // Blue overalls body
+    ctx.fillStyle = "#1d4ed8";
+    ctx.beginPath();
+    ctx.roundRect(-7, -1, 14, 12, 3);
+    ctx.fill();
+
+    // Red shirt sleeves/chest
+    ctx.fillStyle = "#ef4444";
+    ctx.fillRect(-7, -2, 14, 5);
+
+    // Yellow overall buttons
+    ctx.fillStyle = "#facc15";
+    ctx.beginPath();
+    ctx.arc(-3.5, 3, 1.4, 0, Math.PI * 2);
+    ctx.arc(3.5, 3, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Pushing arms & white gloves braced toward the zipper pull (+x in flipped local space)
+    ctx.strokeStyle = "#ef4444";
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(3, 0);
+    ctx.lineTo(12, isSweating ? -1 : -3);
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(13, isSweating ? -1 : -3, 3.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head
+    ctx.fillStyle = "#fdba74";
+    ctx.beginPath();
+    ctx.arc(0, -8, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Red Cap
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath();
+    ctx.arc(0, -10.5, 7.8, Math.PI, 0);
+    ctx.fill();
+    // Cap visor
+    ctx.fillRect(0, -11.5, 10, 2.8);
+    // White M badge
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(2.5, -13.5, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Mustache
+    ctx.fillStyle = "#451a03";
+    ctx.fillRect(1, -6.2, 6, 2.2);
+
+    // Expression: strained eyes/grimace vs happy eyes/smile
+    if (isSweating) {
+      // Strained ">" eye
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(2, -10);
+      ctx.lineTo(4.5, -8.8);
+      ctx.lineTo(2, -7.6);
+      ctx.stroke();
+    } else {
+      // Happy eye
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(3.5, -8.8, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+      if (isHappyPushing) {
+        // Happy rosy cheek / smile cue
+        ctx.fillStyle = "#fb7185";
+        ctx.beginPath();
+        ctx.arc(1.5, -6.8, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    ctx.restore();
+
+    // Floating status badge above Mario (drawn upright)
+    if (isHappyPushing) {
+      ctx.save();
+      ctx.font = "bold 11px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#00f5d4";
+      ctx.fillText("♪ WAHOO!", mx, my - 26 - Math.abs(Math.sin(animTime * 0.2)) * 4);
+      ctx.restore();
+    } else if (isSweating) {
+      ctx.save();
+      ctx.font = "bold 10px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fde047";
+      ctx.fillText("💦 NOOO!", mx, my - 26);
+      ctx.restore();
+    }
+  }
+
   function render() {
     animTime++;
+
+    // Mario pushes the zip back toward 0 whenever user isn't actively holding on-track
+    const isUserPushing = isDragging && isOnTrack;
+    let marioState = "idle";
+
+    if (!isUnlocked) {
+      if (isUserPushing) {
+        marioState = "sweating";
+      } else if (targetIdx > 0) {
+        marioState = "happy-pushing";
+        targetIdx = Math.max(0, targetIdx - 2);
+        progress = targetIdx / (TOTAL_SAMPLES - 1);
+        zipPill.textContent = `UNZIPPED: ${Math.round(progress * 100)}%`;
+      }
+    }
+
     ctx.clearRect(0, 0, width, height);
 
     fctx.globalCompositeOperation = "source-over";
@@ -324,8 +511,28 @@
 
     if (!isUnlocked && spiralPoints.length > 0) {
       drawZipperPull(spiralPoints[targetIdx]);
+      drawSmallMario(spiralPoints[targetIdx], marioState);
     }
 
+    // Update & draw Mario's sweat droplets
+    for (let i = sweatDrops.length - 1; i >= 0; i--) {
+      const s = sweatDrops[i];
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vy += 0.16; // gravity
+      s.life -= 0.035;
+      if (s.life <= 0) {
+        sweatDrops.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = s.life;
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Update & draw celebratory burst particles
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx;
@@ -352,4 +559,3 @@
   resize();
   requestAnimationFrame(render);
 })();
-
