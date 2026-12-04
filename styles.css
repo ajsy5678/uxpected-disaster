@@ -227,14 +227,14 @@ body {
     0 0 40px rgba(255, 42, 133, 0.35),
     inset 0 0 24px rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(18px);
-  transform: rotate(180deg) scale(0.86);
+  transform: scale(0.86);
   transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
   user-select: text;
   -webkit-user-select: text;
 }
 
 .login-stage.visible .login-card {
-  transform: rotate(180deg) scale(1);
+  transform: scale(1);
 }
 
 .login-header {
@@ -328,12 +328,12 @@ body {
 
 .field input[type="password"],
 .field input.has-toggle {
-  padding-right: 4.5rem;
+  padding-right: 4.8rem;
 }
 
 .toggle-pw {
   position: absolute;
-  right: 8px;
+  right: 36px;
   min-height: 36px;
   padding: 0 10px;
   border-radius: 8px;
@@ -438,5 +438,182 @@ body {
   padding: 0 !important;
   border: 0 !important;
   white-space: nowrap !important;
+}
+
+/* ── TARGET BOXES (DOB + ROAMING USERNAME & PASSWORD) ──────────────────── */
+.target-box {
+  padding: 0.9rem 1rem;
+  border-radius: 18px;
+  background: rgba(11, 11, 18, 0.84);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#box-dob {
+  margin-bottom: 1rem;
+}
+
+.target-box .field {
+  margin-bottom: 0;
+}
+
+.target-box.is-active {
+  border-color: var(--neon-cyan);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.58),
+    0 0 28px rgba(0, 245, 212, 0.55);
+}
+
+.roaming-field {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 7;
+  width: min(300px, 84vw);
+  backdrop-filter: blur(14px);
+  will-change: transform;
+}
+
+.roam-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.45rem;
+}
+
+.target-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+}
+
+.target-box.is-active .target-pill {
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-gold));
+  color: #09090d;
+}
+
+.backspace-btn {
+  min-width: 34px;
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 42, 133, 0.25);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.backspace-btn:hover {
+  background: rgba(255, 42, 133, 0.55);
+}
+
+/* ── INPUT TAP / FAUCET AT END OF EACH BOX ─────────────────────────────── */
+.input-tap {
+  position: relative;
+  flex-shrink: 0;
+  width: 30px;
+  height: 22px;
+  margin-left: -2px;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.tap-valve {
+  width: 14px;
+  height: 10px;
+  background: linear-gradient(180deg, #e2e8f0, #64748b);
+  border: 1.5px solid #0f172a;
+  border-radius: 0 3px 3px 0;
+  position: relative;
+}
+
+.tap-valve::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 3px;
+  width: 10px;
+  height: 4px;
+  border-radius: 2px;
+  background: #94a3b8;
+  border: 1px solid #0f172a;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.tap-nozzle {
+  width: 12px;
+  height: 16px;
+  margin-left: -2px;
+  margin-top: 6px;
+  background: linear-gradient(135deg, #cbd5e1, #475569);
+  border: 1.5px solid #0f172a;
+  border-radius: 3px 6px 5px 3px;
+  transition: box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.target-box.is-active .tap-valve::before {
+  background: var(--neon-cyan);
+  transform: rotate(90deg);
+}
+
+.target-box.is-active .tap-nozzle {
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink));
+  box-shadow: 0 0 14px rgba(0, 245, 212, 0.8);
+  animation: tapPulse 0.32s ease-in-out infinite alternate;
+}
+
+@keyframes tapPulse {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+/* ── CHARACTERS THROWN FROM ACTIVE TAP ─────────────────────────────────── */
+.tap-stream {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.thrown-char {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: rgba(12, 12, 20, 0.86);
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.2rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  cursor: crosshair;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 14px rgba(0, 245, 212, 0.45);
+  will-change: transform, opacity;
+  transition: background-color 0.12s ease;
+}
+
+.thrown-char:hover {
+  background: var(--neon-pink);
+  border-color: #ffffff;
 }
 

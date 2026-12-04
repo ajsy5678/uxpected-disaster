@@ -18,87 +18,51 @@
     <div class="orb orb-3"></div>
   </div>
 
-  <!-- Upside-Down Login Stage -->
+  <!-- Login Stage -->
   <main class="login-stage" id="login-stage" aria-hidden="true">
+    <!-- Tap Thrown Characters Layer -->
+    <div id="tap-stream" class="tap-stream" aria-label="Characters sprayed from active tap"></div>
+
+    <!-- Central Card (Header, DOB, Submit) -->
     <section class="login-card" aria-labelledby="login-heading">
       <div class="login-header">
         <span class="login-badge">Zip Unlocked</span>
         <h1 id="login-heading">Enter Inside</h1>
-        <p>Everything is flipped down here.</p>
+        <p>Click any box to turn on its tap, then catch characters it throws.</p>
       </div>
 
       <form id="login-form" method="post" action="#unlocked">
-        <div class="field">
-          <label for="username">Username</label>
-          <span id="username-hint" class="hint">3–24 characters, no spaces</span>
-          <input
-            type="text"
-            id="username"
-            name="username"
-            autocomplete="username"
-            autocorrect="off"
-            autocapitalize="none"
-            spellcheck="false"
-            enterkeyhint="next"
-            minlength="3"
-            maxlength="24"
-            pattern="\S{3,24}"
-            placeholder="your_handle"
-            aria-describedby="username-hint"
-            data-error="username-error"
-            required
-          >
-          <div id="username-error" class="error-msg">
-            <span role="img" aria-label="Error">❌</span> Enter a username (3–24 characters, no spaces).
+        <div class="target-box" id="box-dob" data-target="dob">
+          <div class="roam-top">
+            <span class="target-pill">Click to Target</span>
+            <button type="button" class="backspace-btn" data-clear-for="dob" aria-label="Delete last digit from date of birth">⌫</button>
           </div>
-        </div>
-
-        <div class="field">
-          <label for="dob">Date of Birth</label>
-          <span id="dob-hint" class="hint">Format: YYYY-MM-DD</span>
-          <input
-            type="date"
-            id="dob"
-            name="dob"
-            autocomplete="bday"
-            enterkeyhint="next"
-            min="1900-01-01"
-            aria-describedby="dob-hint"
-            data-error="dob-error"
-            required
-          >
-          <div id="dob-error" class="error-msg">
-            <span role="img" aria-label="Error">❌</span> Please select a valid date of birth.
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="password">Password</label>
-          <span id="password-hint" class="hint">At least 6 characters</span>
-          <div class="input-wrap">
-            <input
-              type="password"
-              id="password"
-              name="password"
-              class="has-toggle"
-              autocomplete="current-password"
-              enterkeyhint="done"
-              minlength="6"
-              placeholder="••••••••"
-              aria-describedby="password-hint"
-              data-error="password-error"
-              required
-            >
-            <button
-              type="button"
-              id="toggle-pw"
-              class="toggle-pw"
-              aria-pressed="false"
-              aria-label="Show password"
-            >Show</button>
-          </div>
-          <div id="password-error" class="error-msg">
-            <span role="img" aria-label="Error">❌</span> Enter a password of at least 6 characters.
+          <div class="field">
+            <label for="dob">Date of Birth</label>
+            <span id="dob-hint" class="hint">Catch digits 0–9 (YYYY-MM-DD)</span>
+            <div class="input-wrap">
+              <input
+                type="text"
+                id="dob"
+                name="dob"
+                readonly
+                inputmode="numeric"
+                autocomplete="bday"
+                maxlength="10"
+                pattern="\d{4}-\d{2}-\d{2}"
+                placeholder="YYYY-MM-DD"
+                aria-describedby="dob-hint"
+                data-error="dob-error"
+                required
+              >
+              <span class="input-tap" aria-hidden="true">
+                <span class="tap-valve"></span>
+                <span class="tap-nozzle"></span>
+              </span>
+            </div>
+            <div id="dob-error" class="error-msg">
+              <span role="img" aria-label="Error">❌</span> Catch 8 valid digits (YYYY-MM-DD).
+            </div>
           </div>
         </div>
 
@@ -106,6 +70,84 @@
         <div id="form-status" class="status-banner" role="status" aria-live="polite"></div>
       </form>
     </section>
+
+    <!-- Roaming Username Field -->
+    <div class="roaming-field target-box" id="roam-username" data-target="username">
+      <div class="roam-top">
+        <span class="target-pill">Click to Target</span>
+        <button type="button" class="backspace-btn" data-clear-for="username" aria-label="Delete last character from username">⌫</button>
+      </div>
+      <div class="field">
+        <label for="username">Username</label>
+        <span id="username-hint" class="hint">Catch 3–24 characters</span>
+        <div class="input-wrap">
+          <input
+            type="text"
+            id="username"
+            name="username"
+            form="login-form"
+            readonly
+            autocomplete="username"
+            minlength="3"
+            maxlength="24"
+            pattern="\S{3,24}"
+            placeholder="catch letters..."
+            aria-describedby="username-hint"
+            data-error="username-error"
+            required
+          >
+          <span class="input-tap" aria-hidden="true">
+            <span class="tap-valve"></span>
+            <span class="tap-nozzle"></span>
+          </span>
+        </div>
+        <div id="username-error" class="error-msg">
+          <span role="img" aria-label="Error">❌</span> Catch at least 3 characters.
+        </div>
+      </div>
+    </div>
+
+    <!-- Roaming Password Field -->
+    <div class="roaming-field target-box" id="roam-password" data-target="password">
+      <div class="roam-top">
+        <span class="target-pill">Click to Target</span>
+        <button type="button" class="backspace-btn" data-clear-for="password" aria-label="Delete last character from password">⌫</button>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <span id="password-hint" class="hint">Catch at least 6 characters</span>
+        <div class="input-wrap">
+          <input
+            type="password"
+            id="password"
+            name="password"
+            form="login-form"
+            readonly
+            class="has-toggle"
+            autocomplete="current-password"
+            minlength="6"
+            placeholder="catch letters..."
+            aria-describedby="password-hint"
+            data-error="password-error"
+            required
+          >
+          <button
+            type="button"
+            id="toggle-pw"
+            class="toggle-pw"
+            aria-pressed="false"
+            aria-label="Show password"
+          >Show</button>
+          <span class="input-tap" aria-hidden="true">
+            <span class="tap-valve"></span>
+            <span class="tap-nozzle"></span>
+          </span>
+        </div>
+        <div id="password-error" class="error-msg">
+          <span role="img" aria-label="Error">❌</span> Catch at least 6 characters.
+        </div>
+      </div>
+    </div>
   </main>
 
   <!-- Opening Spiral Zipper Overlay -->

@@ -115,6 +115,7 @@
       zipPill.classList.add("hidden");
       loginStage.classList.add("visible");
       loginStage.setAttribute("aria-hidden", "false");
+      window.dispatchEvent(new CustomEvent("zip:unlocked"));
     }, 280);
   }
 
