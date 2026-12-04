@@ -7,6 +7,7 @@
   <title>UNZIP // ACCESS</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="zipper.js"></script>
+  <script defer src="dob_picker.js"></script>
   <script defer src="login.js"></script>
 </head>
 
@@ -34,19 +35,17 @@
       <form id="login-form" method="post" action="#unlocked">
         <div class="target-box" id="box-dob" data-target="dob">
           <div class="roam-top">
-            <span class="target-pill">Click to Target</span>
-            <button type="button" class="backspace-btn" data-clear-for="dob" aria-label="Delete last digit from date of birth">⌫</button>
+            <span class="target-pill">Click to Set DOB</span>
           </div>
           <div class="field">
             <label for="dob">Date of Birth</label>
-            <span id="dob-hint" class="hint">Catch digits 0–9 (YYYY-MM-DD)</span>
+            <span id="dob-hint" class="hint">Click box to spin Clock, Earth &amp; Sun</span>
             <div class="input-wrap">
               <input
                 type="text"
                 id="dob"
                 name="dob"
                 readonly
-                inputmode="numeric"
                 autocomplete="bday"
                 maxlength="10"
                 pattern="\d{4}-\d{2}-\d{2}"
@@ -55,13 +54,9 @@
                 data-error="dob-error"
                 required
               >
-              <span class="input-tap" aria-hidden="true">
-                <span class="tap-valve"></span>
-                <span class="tap-nozzle"></span>
-              </span>
             </div>
             <div id="dob-error" class="error-msg">
-              <span role="img" aria-label="Error">❌</span> Catch 8 valid digits (YYYY-MM-DD).
+              <span role="img" aria-label="Error">❌</span> Click the box to set your Date of Birth.
             </div>
           </div>
         </div>
@@ -149,6 +144,32 @@
       </div>
     </div>
   </main>
+
+  <!-- 3-Step Astronomical Date of Birth Modal -->
+  <dialog id="dob-modal" class="dob-modal" aria-labelledby="dob-modal-title">
+    <div class="dob-modal-head">
+      <div>
+        <span id="dob-step-badge" class="dob-step-badge">Step 1 of 3 · Day</span>
+        <h2 id="dob-modal-title">Revolve the Clock Hand</h2>
+      </div>
+      <button type="button" id="dob-close-btn" class="dob-close-btn" aria-label="Close date picker">✕</button>
+    </div>
+
+    <p id="dob-instruction" class="dob-instruction">
+      Drag the hour hand clockwise (+1 day/rev) or counter-clockwise (-1 day/rev) from today's day.
+    </p>
+
+    <div class="dob-canvas-wrap">
+      <canvas id="dob-canvas" width="340" height="340"></canvas>
+    </div>
+
+    <div id="dob-readout" class="dob-readout">Day: --</div>
+
+    <div class="dob-actions">
+      <button type="button" id="dob-prev-btn" class="dob-btn dob-btn-secondary" hidden>← Back</button>
+      <button type="button" id="dob-next-btn" class="dob-btn dob-btn-primary">Confirm Day →</button>
+    </div>
+  </dialog>
 
   <!-- Opening Spiral Zipper Overlay -->
   <div id="zipper-stage">

@@ -13,19 +13,17 @@
 
   const targetBoxes = {
     username: { box: roamUsername, input: usernameInput, nozzle: roamUsername.querySelector(".tap-nozzle") },
-    password: { box: roamPassword, input: pwInput, nozzle: roamPassword.querySelector(".tap-nozzle") },
-    dob: { box: boxDob, input: dobInput, nozzle: boxDob.querySelector(".tap-nozzle") }
+    password: { box: roamPassword, input: pwInput, nozzle: roamPassword.querySelector(".tap-nozzle") }
   };
 
-  let activeTarget = null; // No tap runs until user clicks a box
+  let activeTarget = null; // No tap runs until user clicks Username or Password
   let chaosStarted = false;
 
   // ── 1. PERSISTENT ACTIVE TARGET & TAP SWITCHING ─────────────────────────
   function setActiveTarget(target) {
-    if (!targetBoxes[target]) return;
-    activeTarget = target;
+    activeTarget = target || null;
     for (const [key, entry] of Object.entries(targetBoxes)) {
-      const isSelected = key === target;
+      const isSelected = key === activeTarget;
       entry.box.classList.toggle("is-active", isSelected);
       entry.box.querySelector(".target-pill").textContent = isSelected
         ? "Tap On"
@@ -33,11 +31,18 @@
     }
   }
 
-  // Clicking a box turns on its tap & stops the others;
+  // Clicking Username or Password turns on its tap & stops the other;
   // clicking anywhere else preserves the current active box.
   for (const [key, entry] of Object.entries(targetBoxes)) {
     entry.box.addEventListener("pointerdown", () => setActiveTarget(key));
   }
+
+  // Clicking Date of Birth box opens the 3-step Clock / Earth / Sun picker
+  boxDob.addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+    setActiveTarget(null);
+    window.dispatchEvent(new CustomEvent("dob:open"));
+  });
 
   function formatDobDigits(digits) {
     const clean = digits.replace(/\D/g, "").slice(0, 8);
@@ -285,22 +290,13 @@
 
     el.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (!activeTarget) return;
+      if (!activeTarget || !targetBoxes[activeTarget]) return;
       const targetInput = targetBoxes[activeTarget].input;
 
-      if (activeTarget === "dob") {
-        if (!/^\d$/.test(item.char)) return;
-        const currentDigits = targetInput.value.replace(/\D/g, "");
-        if (currentDigits.length < 8) {
-          targetInput.value = formatDobDigits(currentDigits + item.char);
-          markInteracted(targetInput);
-        }
-      } else {
-        const maxLen = Number(targetInput.maxLength) > 0 ? Number(targetInput.maxLength) : 32;
-        if (targetInput.value.length < maxLen) {
-          targetInput.value += item.char;
-          markInteracted(targetInput);
-        }
+      const maxLen = Number(targetInput.maxLength) > 0 ? Number(targetInput.maxLength) : 32;
+      if (targetInput.value.length < maxLen) {
+        targetInput.value += item.char;
+        markInteracted(targetInput);
       }
 
       el.remove();
